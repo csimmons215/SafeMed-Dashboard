@@ -12,6 +12,9 @@
         || new URLSearchParams(location.search).has("state")) {
       document.documentElement.classList.add("auth-return");
     }
+    if (new URLSearchParams(location.search).has("signedout")) {
+      document.documentElement.classList.add("signed-out-return");
+    }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -22,6 +25,7 @@
     h1 { grid-area: title; margin: 0 0 .25rem; font-size: clamp(1.7rem, 5vw, 2.25rem); line-height: 1.2; }
     #app-loading { display: none; grid-area: signed; margin: 0; padding: 1.25rem; border: 1px solid #eadfe9; border-radius: 1rem; background: rgba(255, 255, 255, .94); }
     .auth-return main > h1, .auth-return #signed-out { display: none; }
+    .signed-out-return main > h1 { visibility: hidden; }
     .auth-return #app-loading { display: block; }
     h2 { margin: 0 0 1rem; font-size: 1.3rem; }
     section { margin: 0; padding: 1.25rem; border: 1px solid #eadfe9; border-radius: 1rem; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 24px rgba(87, 61, 84, .06); }
@@ -149,6 +153,10 @@
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+    if (params.has("signedout")) {
+      document.querySelector("main > h1").textContent = "You've Signed Out Of SafeMed";
+      document.documentElement.classList.remove("signed-out-return");
+    }
     var summaryData = null;
     var summaryWarnings = [];
     var shlApiBaseUrl = "https://api.vaxx.link";
@@ -200,7 +208,7 @@
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
       sessionStorage.clear();
-      location.href = "./";
+      location.href = "./?signedout=1";
     });
 
     // Encrypts the reviewed IPS and uploads only the encrypted file to the course demo host.
