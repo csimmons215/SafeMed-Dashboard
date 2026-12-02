@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My patient record | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #182230; background: #f5f7fa; }
     * { box-sizing: border-box; }
@@ -37,6 +38,10 @@
     .med-status-on-hold { color: #563e00; background: #fff2c2; border-color: #8a6900; }
     .med-status-cancelled, .med-status-completed, .med-status-draft, .med-status-unknown { color: #26364a; background: #e8edf3; border-color: #65758a; }
     .med-status-stopped, .med-status-entered-in-error { color: #651717; background: #fff1f1; border-color: #9b1c1c; }
+    .share-note { padding: .85rem 1rem; border-left: .25rem solid #475569; background: #eef2f6; }
+    .share-preview { padding-left: 1.25rem; }
+    #qr-code { margin-top: .75rem; width: 240px; min-height: 240px; }
+    #qr-code img, #qr-code canvas { max-width: 100%; height: auto; }
     .error { border-left-color: #9b1c1c; color: #651717; background: #fff1f1; }
     a { color: #064f9e; }
     a:focus-visible { outline: 3px solid #1d70c9; outline-offset: 3px; }
@@ -101,11 +106,27 @@
       <p>Keep your allergy and medication lists up to date with your care team. This dashboard displays information from your health record and does not check for drug interactions.</p>
     </section>
 
+    <section id="share-section" hidden aria-labelledby="share-heading">
+      <h2 id="share-heading">Share your summary</h2>
+      <p>This creates an encrypted copy of sandbox data for the course demonstration. Use sandbox patients only. Anyone with the link or QR code may be able to open the summary.</p>
+      <p id="share-data-status" class="status" role="status">Preparing summary data…</p>
+      <ul id="share-preview" class="share-preview" hidden></ul>
+      <button id="create-health-link" type="button" disabled>Create health link</button>
+      <p id="share-status" class="status" role="status" hidden></p>
+      <label for="share-link" id="share-link-label" hidden>SMART Health Link</label>
+      <textarea id="share-link" rows="4" readonly hidden></textarea>
+      <div id="qr-code" role="img" aria-label="QR code for the SMART Health Link" hidden></div>
+    </section>
+
     <p id="error" class="status error" role="alert" hidden></p>
   </main>
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+    var summaryData = null;
+    var summaryWarnings = [];
+    var shlApiBaseUrl = "https://api.vaxx.link";
+    var shlViewerUrl = "https://viewer.tcpdev.org/shlink.html";
 
     // ready() restores the authorized SMART session, then patient.read() loads
     // identity fields from Patient. The student should see identity even if results fail.
@@ -116,11 +137,32 @@
           document.getElementById("allergies-section").hidden = false;
           document.getElementById("medications-section").hidden = false;
           document.getElementById("safety-reminder").hidden = false;
+          document.getElementById("share-section").hidden = false;
           return Promise.all([
             loadObservations(client, patient.id),
             loadAllergies(client, patient.id),
-            loadMedicationRequests(client, patient.id)
-          ]);
+            loadMedicationRequests(client, patient.id),
+            loadSummaryResource(client, "Condition", patient.id),
+            loadSummaryResource(client, "Immunization", patient.id)
+          ]).then(function (results) {
+            summaryData = {
+              patient: patient,
+              observations: results[0] || [],
+              allergies: results[1] || [],
+              medications: results[2] || [],
+              conditions: results[3] || [],
+              immunizations: results[4] || []
+            };
+            renderSharePreview(summaryData);
+            var shareStatus = document.getElementById("share-data-status");
+            if (summaryWarnings.length) {
+              shareStatus.textContent = "Some summary data could not be loaded: " + summaryWarnings.join(", ") + ". The shared summary may be incomplete.";
+              shareStatus.classList.add("error");
+            } else {
+              shareStatus.textContent = "Summary data is ready to review and share.";
+            }
+            document.getElementById("create-health-link").disabled = false;
+          });
         });
       })
       .catch(function (error) {
@@ -133,6 +175,21 @@
       event.preventDefault();
       sessionStorage.clear();
       location.href = "./";
+    });
+
+    // Encrypts the reviewed IPS and uploads only the encrypted file to the course demo host.
+    // The student should see a SMART Health Link and QR code, or a plain-language error.
+    document.getElementById("create-health-link").addEventListener("click", function () {
+      var button = this;
+      button.disabled = true;
+      createHealthLink(summaryData).catch(function (error) {
+        var status = document.getElementById("share-status");
+        status.hidden = false;
+        status.classList.add("error");
+        status.textContent = "We could not create the health link. " + errorMessage(error);
+      }).then(function () {
+        button.disabled = false;
+      });
     });
 
     // Shows patient identity using the optional name, gender, birthDate, and id fields.
@@ -159,11 +216,13 @@
           ? bundle.entry.map(function (entry) { return entry.resource; }).filter(Boolean)
           : [];
         showObservations(observations);
+        return observations;
       }).catch(function (error) {
         var status = document.getElementById("observation-status");
         status.hidden = false;
         status.textContent = "We could not load your results. Your patient identity is still available. " + errorMessage(error);
         status.classList.add("error");
+        return [];
       });
     }
 
@@ -176,8 +235,10 @@
             ? bundle.entry.map(function (entry) { return entry.resource; }).filter(Boolean)
             : [];
           renderAllergies(items);
+          return items;
         }).catch(function () {
           setTrackerError("allergies-status", "We could not load allergy information. Your care team can confirm your current allergies.");
+          return [];
         });
     }
 
@@ -224,9 +285,236 @@
             ? bundle.entry.map(function (entry) { return entry.resource; }).filter(Boolean)
             : [];
           renderMedications(items);
+          return items;
         }).catch(function () {
           setTrackerError("medications-status", "We could not load prescriptions. Please check with your doctor or pharmacist for your current medication list.");
+          return [];
         });
+    }
+
+    // Requests Conditions and Immunizations for the authorized patient and reads their Bundle entries.
+    // The student should see these sections included in the IPS preview, or an incomplete-data notice.
+    function loadSummaryResource(client, resourceType, patientId) {
+      return client.request(resourceType + "?patient=" + encodeURIComponent(patientId) + "&_count=100")
+        .then(function (bundle) {
+          return bundle && Array.isArray(bundle.entry)
+            ? bundle.entry.map(function (entry) { return entry.resource; }).filter(Boolean)
+            : [];
+        }).catch(function () {
+          summaryWarnings.push(resourceType);
+          return [];
+        });
+    }
+
+    // Shows which already-loaded FHIR records will go into the patient summary.
+    // The student should see resource counts before choosing to create a health link.
+    function renderSharePreview(data) {
+      var preview = document.getElementById("share-preview");
+      var rows = [
+        ["Patient identity", 1],
+        ["Problems", data.conditions.length],
+        ["Allergies and intolerances", data.allergies.length],
+        ["Prescriptions", data.medications.length],
+        ["Immunizations", data.immunizations.length],
+        ["Selected recent results", data.observations.length]
+      ];
+      preview.textContent = "";
+      rows.forEach(function (row) {
+        var item = document.createElement("li");
+        item.textContent = row[0] + ": " + row[1];
+        preview.appendChild(item);
+      });
+      preview.hidden = false;
+    }
+
+    // Builds a FHIR R4 document Bundle with a Composition and the selected patient records.
+    // It reads the loaded Patient, Condition, AllergyIntolerance, MedicationRequest, Immunization, and Observation resources.
+    // The student should see one organized IPS-style summary available for encrypted sharing.
+    function buildIpsBundle(data) {
+      var patientId = data.patient.id;
+      var patientFullUrl = "urn:uuid:" + crypto.randomUUID();
+      var entries = [{
+        fullUrl: patientFullUrl,
+        resource: JSON.parse(JSON.stringify(data.patient))
+      }];
+      var sections = [];
+
+      function addSection(title, loincCode, resources) {
+        var references = resources.map(function (resource) {
+          var copy = JSON.parse(JSON.stringify(resource));
+          remapPatientReferences(copy, patientId, patientFullUrl);
+          var fullUrl = "urn:uuid:" + crypto.randomUUID();
+          entries.push({ fullUrl: fullUrl, resource: copy });
+          return { reference: fullUrl };
+        });
+        var section = {
+          title: title,
+          code: {
+            coding: [{
+              system: "http://loinc.org",
+              code: loincCode,
+              display: title
+            }]
+          }
+        };
+        if (references.length) {
+          section.entry = references;
+        } else {
+          section.emptyReason = {
+            coding: [{
+              system: "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+              code: "unavailable",
+              display: "Unavailable"
+            }]
+          };
+        }
+        sections.push(section);
+      }
+
+      addSection("Problems", "11450-4", data.conditions);
+      addSection("Allergies and intolerances", "48765-2", data.allergies.filter(function (item) {
+        return !hasCode(item.verificationStatus, "entered-in-error");
+      }));
+      addSection("Medication summary", "10160-0", data.medications);
+      addSection("Immunizations", "11369-6", data.immunizations);
+      addSection("Results", "30954-2", data.observations);
+
+      var composition = {
+        resourceType: "Composition",
+        meta: {
+          profile: ["http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"]
+        },
+        status: "final",
+        type: {
+          coding: [{
+            system: "http://loinc.org",
+            code: "60591-5",
+            display: "Patient summary Document"
+          }]
+        },
+        subject: { reference: patientFullUrl },
+        date: new Date().toISOString(),
+        author: [{ reference: patientFullUrl, display: "Patient" }],
+        title: "SafeMed International Patient Summary",
+        section: sections
+      };
+      entries.unshift({
+        fullUrl: "urn:uuid:" + crypto.randomUUID(),
+        resource: composition
+      });
+
+      var identifier = crypto.randomUUID();
+      return {
+        resourceType: "Bundle",
+        meta: {
+          profile: ["http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips"]
+        },
+        identifier: {
+          system: "urn:ietf:rfc:3986",
+          value: "urn:uuid:" + identifier
+        },
+        type: "document",
+        timestamp: new Date().toISOString(),
+        entry: entries
+      };
+    }
+
+    // Repoints patient references inside copied resources to the Patient entry in the document.
+    // The student should see the IPS Bundle link its included records to the included patient.
+    function remapPatientReferences(resource, patientId, patientFullUrl) {
+      var patientReference = "Patient/" + patientId;
+      function walk(value) {
+        if (!value || typeof value !== "object") return;
+        if (Array.isArray(value)) {
+          value.forEach(walk);
+          return;
+        }
+        Object.keys(value).forEach(function (key) {
+          if (key === "reference" && value[key] === patientReference) {
+            value[key] = patientFullUrl;
+          } else {
+            walk(value[key]);
+          }
+        });
+      }
+      walk(resource);
+    }
+
+    // Encrypts the IPS Bundle and uploads only ciphertext to the course SHL demo service.
+    // The student should see a viewer link and QR code after both service requests succeed.
+    async function createHealthLink(data) {
+      if (!data) throw new Error("Patient summary data is not ready.");
+      if (typeof QRCode === "undefined") throw new Error("The QR code library did not load. Refresh the page and try again.");
+      var status = document.getElementById("share-status");
+      status.hidden = false;
+      status.classList.remove("error");
+      status.textContent = "Preparing and encrypting the summary…";
+
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+      var bundle = buildIpsBundle(data);
+      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+      var key = base64url(keyBytes);
+      var encrypted = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+        .encrypt(keyBytes);
+
+      status.textContent = "Uploading the encrypted summary to the course demo host…";
+      var createdResponse = await fetch(shlApiBaseUrl + "/api/shl", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}"
+      });
+      if (!createdResponse.ok) {
+        throw new Error("The demo host could not create a link (HTTP " + createdResponse.status + ").");
+      }
+      var shl = await createdResponse.json();
+      if (!shl || !shl.id || !shl.managementToken) {
+        throw new Error("The demo host returned an incomplete response.");
+      }
+
+      var uploadResponse = await fetch(shlApiBaseUrl + "/api/shl/" + encodeURIComponent(shl.id) + "/file", {
+        method: "POST",
+        headers: {
+          "content-type": "application/fhir+json",
+          authorization: "Bearer " + shl.managementToken
+        },
+        body: encrypted
+      });
+      if (!uploadResponse.ok) {
+        throw new Error("The demo host could not store the encrypted summary (HTTP " + uploadResponse.status + ").");
+      }
+
+      var payload = {
+        url: shlApiBaseUrl + "/api/shl/" + shl.id,
+        key: key,
+        label: "SafeMed patient summary"
+      };
+      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+      var viewerLink = shlViewerUrl + "#" + shlink;
+
+      var linkBox = document.getElementById("share-link");
+      linkBox.value = viewerLink;
+      linkBox.hidden = false;
+      document.getElementById("share-link-label").hidden = false;
+      var qr = document.getElementById("qr-code");
+      qr.textContent = "";
+      qr.hidden = false;
+      new QRCode(qr, {
+        text: viewerLink,
+        width: 240,
+        height: 240,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      status.textContent = "Health link is ready. Scan this QR code or copy the link above.";
+    }
+
+    // Encodes text or key bytes in base64url form for a SMART Health Link payload.
+    // The student should see a copyable link that the compatible viewer can read.
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
     }
 
     // Groups MedicationRequest entries by status and displays name, dosage, and a colored text badge.
