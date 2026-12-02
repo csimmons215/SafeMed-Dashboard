@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My patient record | SMART Patient App</title>
+  <title>My Patient Record | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -18,7 +18,7 @@
     dl { display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr; gap: .45rem 1rem; margin: 0; }
     dt { font-weight: 650; }
     dd { margin: 0; overflow-wrap: anywhere; }
-    .results { margin: 0; }
+    .results { display: block; margin: 0; }
     .result-row { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: .5rem 1rem; padding: .85rem 0; border-top: 1px solid #dbe2ea; }
     .result-row:first-child { border-top: 0; padding-top: 0; }
     .result-row dt { font-weight: 650; }
@@ -59,7 +59,7 @@
 </head>
 <body>
   <main>
-    <h1>My patient record</h1>
+    <h1>My Patient Record</h1>
 
     <section id="signed-out">
       <p>Sign in as the patient to see your record from the SMART sandbox.</p>
@@ -70,29 +70,29 @@
     </section>
 
     <section id="record" hidden aria-labelledby="identity-heading">
-      <h2 id="identity-heading">Patient identity</h2>
+      <h2 id="identity-heading">Patient Identity</h2>
       <dl>
         <dt>Name</dt><dd id="name">Not recorded</dd>
         <dt>Gender</dt><dd id="gender">Not recorded</dd>
-        <dt>Birth date</dt><dd id="birth-date">Not recorded</dd>
+        <dt>Birth Date</dt><dd id="birth-date">Not recorded</dd>
         <dt>Age</dt><dd id="age">Not recorded</dd>
       </dl>
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <p><a href="./" id="sign-out">Sign Out</a></p>
     </section>
 
     <section id="results-section" hidden aria-labelledby="results-heading">
-      <h2 id="results-heading">Recent results</h2>
+      <h2 id="results-heading">Recent Results</h2>
       <p id="observation-status" class="status" role="status">Loading your results…</p>
       <dl class="results" id="results-list" hidden>
         <div class="result-row"><dt>Height</dt><dd id="height-result"></dd></div>
-        <div class="result-row"><dt>Blood pressure</dt><dd id="blood-pressure-result"></dd></div>
+        <div class="result-row"><dt>Blood Pressure</dt><dd id="blood-pressure-result"></dd></div>
         <div class="result-row"><dt>HDL</dt><dd id="hdl-result"></dd></div>
         <div class="result-row"><dt>LDL</dt><dd id="ldl-result"></dd></div>
       </dl>
     </section>
 
     <section id="allergies-section" hidden aria-labelledby="allergies-heading">
-      <h2 id="allergies-heading">Allergy alerts</h2>
+      <h2 id="allergies-heading">Allergy Alerts</h2>
       <p id="allergies-status" class="status" role="status">Loading allergy information…</p>
       <ul id="allergies-list" class="tracker-list" hidden></ul>
     </section>
@@ -104,16 +104,16 @@
     </section>
 
     <section id="safety-reminder" hidden aria-labelledby="safety-heading">
-      <h2 id="safety-heading">Medication safety reminder</h2>
+      <h2 id="safety-heading">Medication Safety Reminder</h2>
       <p>Take medicines only as prescribed. Check with your doctor or pharmacist before changing a dose or starting a new medicine. If you think you may be having a severe allergic reaction, seek emergency help.</p>
       <p>Keep your allergy and medication lists up to date with your care team. This dashboard displays information from your health record and does not check for drug interactions.</p>
     </section>
 
     <section id="share-section" hidden aria-labelledby="share-heading">
-      <h2 id="share-heading">Share your summary</h2>
+      <h2 id="share-heading">Share Your Summary</h2>
       <p>This creates an encrypted copy of sandbox data for the course demonstration. Use sandbox patients only. Anyone with the link or QR code may be able to open the summary.</p>
       <p id="share-data-status" class="status" role="status">Preparing summary data…</p>
-      <button id="create-health-link" type="button" disabled>Create health link</button>
+      <button id="create-health-link" type="button" disabled>Create Health Link</button>
       <p id="share-status" class="status" role="status" hidden></p>
       <label for="share-link" id="share-link-label" hidden>SMART Health Link</label>
       <textarea id="share-link" rows="4" readonly hidden></textarea>
