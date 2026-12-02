@@ -7,13 +7,13 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #182230; background: #f5f7fa; }
+    :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #352b3b; background: #fbf7fa; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 1.25rem; font-size: 1rem; line-height: 1.55; }
+    body { margin: 0; padding: 1.25rem; font-size: 1rem; line-height: 1.55; background: radial-gradient(ellipse at 8% 0%, rgba(255, 225, 222, .78), transparent 44%), radial-gradient(ellipse at 94% 8%, rgba(235, 226, 250, .82), transparent 46%), linear-gradient(135deg, #fff9f7 0%, #faf7fc 52%, #f8f5fb 100%); background-attachment: fixed; }
     main { max-width: 48rem; margin: 0 auto; }
     h1 { margin: 0 0 1rem; font-size: clamp(1.7rem, 5vw, 2.25rem); line-height: 1.2; }
     h2 { margin: 0 0 1rem; font-size: 1.3rem; }
-    section { margin: 1rem 0; padding: 1.25rem; border: 1px solid #cbd5e1; border-radius: .75rem; background: #fff; }
+    section { margin: 1rem 0; padding: 1.25rem; border: 1px solid #eadfe9; border-radius: 1rem; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 24px rgba(87, 61, 84, .06); }
     dl { display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr; gap: .45rem 1rem; margin: 0; }
     dt { font-weight: 650; }
     dd { margin: 0; overflow-wrap: anywhere; }
@@ -23,7 +23,7 @@
     .result-row dt { font-weight: 650; }
     .result-row dd { margin: 0; }
     .result-date { display: block; color: #465467; font-size: .92rem; }
-    .status { padding: .8rem 1rem; border-left: .25rem solid #475569; background: #eef2f6; }
+    .status { padding: .8rem 1rem; border-left: .25rem solid #b78cab; border-radius: .35rem; background: #f5eff8; }
     .tracker-list { margin: 0; padding-left: 1.25rem; }
     .medication-group h3 { margin: 1rem 0 .35rem; font-size: 1.05rem; }
     .medication-group:first-child h3 { margin-top: 0; }
@@ -38,14 +38,11 @@
     .med-status-on-hold { color: #563e00; background: #fff2c2; border-color: #8a6900; }
     .med-status-cancelled, .med-status-completed, .med-status-draft, .med-status-unknown { color: #26364a; background: #e8edf3; border-color: #65758a; }
     .med-status-stopped, .med-status-entered-in-error { color: #651717; background: #fff1f1; border-color: #9b1c1c; }
-    .share-note { padding: .85rem 1rem; border-left: .25rem solid #475569; background: #eef2f6; }
-    .share-preview { padding-left: 1.25rem; }
     #qr-code { margin-top: .75rem; width: 240px; min-height: 240px; }
     #qr-code img, #qr-code canvas { max-width: 100%; height: auto; }
     .error { border-left-color: #9b1c1c; color: #651717; background: #fff1f1; }
     a { color: #064f9e; }
     a:focus-visible { outline: 3px solid #1d70c9; outline-offset: 3px; }
-    @media (max-width:  thirty) { }
     @media (max-width: 34rem) {
       body { padding: .75rem; }
       section { padding: 1rem; }
@@ -110,7 +107,6 @@
       <h2 id="share-heading">Share your summary</h2>
       <p>This creates an encrypted copy of sandbox data for the course demonstration. Use sandbox patients only. Anyone with the link or QR code may be able to open the summary.</p>
       <p id="share-data-status" class="status" role="status">Preparing summary data…</p>
-      <ul id="share-preview" class="share-preview" hidden></ul>
       <button id="create-health-link" type="button" disabled>Create health link</button>
       <p id="share-status" class="status" role="status" hidden></p>
       <label for="share-link" id="share-link-label" hidden>SMART Health Link</label>
@@ -153,7 +149,6 @@
               conditions: results[3] || [],
               immunizations: results[4] || []
             };
-            renderSharePreview(summaryData);
             var shareStatus = document.getElementById("share-data-status");
             if (summaryWarnings.length) {
               shareStatus.textContent = "Some summary data could not be loaded: " + summaryWarnings.join(", ") + ". The shared summary may be incomplete.";
@@ -307,27 +302,6 @@
           summaryWarnings.push(resourceType);
           return [];
         });
-    }
-
-    // Shows which already-loaded FHIR records will go into the patient summary.
-    // The student should see resource counts before choosing to create a health link.
-    function renderSharePreview(data) {
-      var preview = document.getElementById("share-preview");
-      var rows = [
-        ["Patient identity", 1],
-        ["Problems", data.conditions.length],
-        ["Allergies and intolerances", data.allergies.filter(function (item) { return !hasCode(item.verificationStatus, "entered-in-error"); }).length],
-        ["Prescriptions", data.medications.length],
-        ["Immunizations", data.immunizations.length],
-        ["Selected recent results", data.observations.length]
-      ];
-      preview.textContent = "";
-      rows.forEach(function (row) {
-        var item = document.createElement("li");
-        item.textContent = row[0] + ": " + row[1];
-        preview.appendChild(item);
-      });
-      preview.hidden = false;
     }
 
     // Builds a FHIR R4 document Bundle with a Composition and the selected patient records.
