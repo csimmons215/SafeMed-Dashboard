@@ -203,6 +203,7 @@
     // Shows patient identity using the optional name, gender, birthDate, and id fields.
     // The student should see identity before the recent-results section.
     function showPatient(patient) {
+      document.querySelector("main > h1").textContent = "My Patient Record";
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       document.getElementById("results-section").hidden = false;
