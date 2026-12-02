@@ -155,6 +155,7 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     if (params.has("signedout")) {
       document.querySelector("main > h1").textContent = "You've Signed Out Of SafeMed";
+      document.getElementById("signed-out").hidden = true;
       document.documentElement.classList.remove("signed-out-return");
     }
     var summaryData = null;
