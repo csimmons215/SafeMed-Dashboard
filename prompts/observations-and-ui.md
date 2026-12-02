@@ -13,9 +13,10 @@ Context you must keep:
 - Patient-facing SMART on FHIR app. Static files only. GitHub Pages. No React, no build step, no backend, no new folder.
 - Files: `launch.html` starts sign-in. `index.html` is the page after sign-in. Library already loaded: `https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js`.
 - Sign-in already works. `FHIR.oauth2.authorize` in `launch.html`, `FHIR.oauth2.ready` then `client.patient.read()` in `index.html`. Keep that flow.
-- Current scope in `launch.html` includes `launch/patient openid fhirUser patient/Patient.read patient/Observation.read`. Add `patient/AllergyIntolerance.read` and `patient/MedicationRequest.read` to that same string. Do not remove the existing scopes.
+- Current scope in `launch.html` includes `launch/patient openid fhirUser patient/Patient.read patient/Observation.read patient/AllergyIntolerance.read patient/MedicationRequest.read`. Add `patient/Condition.read` and `patient/Immunization.read` to that same string. Do not remove the existing scopes.
 - FHIR R4. Reads only. Do not create or update resources.
-- Do not fetch Condition or any resource besides Patient, Observation, AllergyIntolerance, and MedicationRequest. Read data only; do not create or update resources.
+- FHIR R4 reads only. Do not create or update FHIR resources. The app may upload an encrypted IPS file to the course SMART Health Link demo service after the patient chooses to share it.
+- Read only these patient resources: Patient, Observation, AllergyIntolerance, MedicationRequest, Condition, and Immunization. Do not fetch other resource types.
 
 Observations to show, for the signed-in patient only:
 
@@ -25,6 +26,15 @@ Observations to show, for the signed-in patient only:
 - LDL, LOINC `13457-7`
 
 Search observations with the patient id from the authorized client, not a hardcoded id. Request the codes above. If several results exist for one code, show the most recent by `effectiveDateTime` or `issued`. Read `valueQuantity` (value and unit). If a value is missing, show "Not recorded" for that row. If the search returns nothing, show an empty state that says the sandbox patient has no matching observations. A failed search shows a plain-language error and still shows the patient identity.
+
+Week 10 IPS and SMART Health Link sharing:
+
+- Add sharing to the existing SafeMed dashboard; do not replace its identity, results, allergy, prescription, or sign-out UI, and do not copy the demo app wholesale.
+- For the signed-in patient, use the authorized client to read Condition and Immunization in addition to the existing Patient, Observation, AllergyIntolerance, and MedicationRequest data.
+- Assemble an IPS-style FHIR R4 document Bundle with a Composition and sections for problems, allergies, medications, immunizations, and results. Show the patient what categories and counts will be shared before creating a link.
+- Only after the patient selects "Create health link", encrypt the Bundle with the SMART Health Links JWE format and upload the ciphertext to the course demo host. Generate a SMART Health Link and a QR code that a compatible viewer can scan.
+- Label this as a course demonstration and use sandbox patient data only. Do not commit a plaintext or encrypted patient summary file into the repository. Explain that anyone with the link or QR may be able to access the shared summary.
+- If a read fails, keep the dashboard and patient identity visible and tell the user which parts of the summary may be missing.
 
 Allergy and medication tracker:
 
@@ -48,4 +58,4 @@ Also return:
 
 - The files you changed
 - The new scope string
-- A short test list: sign in again to grant new scopes; confirm identity remains; confirm each observation row or its empty state; confirm allergy and prescription sections show data, readable status labels, empty states, or errors; confirm a patient with no matching data does not break the page.
+- A short test list: sign in again to grant new scopes; confirm identity, results, allergies, and prescriptions; create a link with a sandbox patient; scan it with a compatible viewer; confirm summary sections or empty states; confirm a failed read leaves the dashboard usable.
