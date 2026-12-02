@@ -222,6 +222,7 @@
         status.hidden = false;
         status.textContent = "We could not load your results. Your patient identity is still available. " + errorMessage(error);
         status.classList.add("error");
+        summaryWarnings.push("Observation");
         return [];
       });
     }
@@ -238,6 +239,7 @@
           return items;
         }).catch(function () {
           setTrackerError("allergies-status", "We could not load allergy information. Your care team can confirm your current allergies.");
+          summaryWarnings.push("AllergyIntolerance");
           return [];
         });
     }
@@ -288,6 +290,7 @@
           return items;
         }).catch(function () {
           setTrackerError("medications-status", "We could not load prescriptions. Please check with your doctor or pharmacist for your current medication list.");
+          summaryWarnings.push("MedicationRequest");
           return [];
         });
     }
@@ -339,6 +342,8 @@
       }];
       var sections = [];
 
+      // Adds one labeled IPS section and links it to its copied resources in the document Bundle.
+      // The student should see problems, allergies, medications, immunizations, or results grouped in the summary.
       function addSection(title, loincCode, resources) {
         var references = resources.map(function (resource) {
           var copy = JSON.parse(JSON.stringify(resource));
@@ -423,6 +428,8 @@
     // The student should see the IPS Bundle link its included records to the included patient.
     function remapPatientReferences(resource, patientId, patientFullUrl) {
       var patientReference = "Patient/" + patientId;
+      // Recursively finds Patient references in this copied resource and points them to the included Patient entry.
+      // The student should see linked references instead of pointers back to the sandbox.
       function walk(value) {
         if (!value || typeof value !== "object") return;
         if (Array.isArray(value)) {
@@ -514,7 +521,7 @@
       var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
       var binary = "";
       bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-      return btoa(binary).replace(/=+$/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+      return btoa(binary).replace(/=+$/g, "").split("+").join("-").split("/").join("_");
     }
 
     // Groups MedicationRequest entries by status and displays name, dosage, and a colored text badge.
