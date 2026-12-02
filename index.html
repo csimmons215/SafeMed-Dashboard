@@ -49,6 +49,11 @@
     #qr-code { margin-top: .75rem; width: 240px; min-height: 240px; }
     #qr-code img, #qr-code canvas { max-width: 100%; height: auto; }
     .error { border-left-color: #9b1c1c; color: #651717; background: #fff1f1; }
+    .signed-out-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+    .action-button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .7rem 1.2rem; border: 1px solid transparent; border-radius: .7rem; font-weight: 700; text-decoration: none; }
+    .action-button-primary { color: #fff; background: #934f61; border-color: #773c4c; }
+    .action-button-secondary { color: #453451; background: #eee6f6; border-color: #cdbbdd; }
+    .action-button:hover { filter: brightness(.96); }
     a { color: #064f9e; }
     a:focus-visible { outline: 3px solid #1d70c9; outline-offset: 3px; }
     @media (max-width: 34rem) {
@@ -70,10 +75,10 @@
 
     <section id="signed-out">
       <p>Sign in as the patient to see your record from the SMART sandbox.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+      <nav class="signed-out-actions" aria-label="Sign-in options">
+        <a class="action-button action-button-primary" href="./launch.html">Sign In</a>
+        <a class="action-button action-button-secondary" href="./health.html">Health Check</a>
+      </nav>
     </section>
 
     <section id="record" hidden aria-labelledby="identity-heading">
