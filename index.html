@@ -90,10 +90,11 @@
     <p id="app-loading" role="status" aria-live="polite">Loading your patient record…</p>
 
     <section id="signed-out">
-      <p>Sign in to view your health information.</p>
+      <p id="welcome-message">Sign in to view your health information.</p>
+      <p id="signout-message" hidden><strong>You’ve been signed out.</strong><br>Sign in again to review your health record.</p>
       <nav class="signed-out-actions" aria-label="Sign-in options">
         <a class="action-button action-button-primary" href="./launch.html">Sign In</a>
-        <a class="action-button action-button-secondary" href="./health.html">Health Check</a>
+        <a class="action-button action-button-secondary" id="health-check-button" href="./health.html">Health Check</a>
       </nav>
     </section>
 
@@ -155,7 +156,9 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     if (params.has("signedout")) {
       document.querySelector("main > h1").textContent = "You've Signed Out Of SafeMed";
-      document.getElementById("signed-out").hidden = true;
+      document.getElementById("welcome-message").hidden = true;
+      document.getElementById("signout-message").hidden = false;
+      document.getElementById("health-check-button").hidden = true;
       document.documentElement.classList.remove("signed-out-return");
     }
     var summaryData = null;
