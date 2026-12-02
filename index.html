@@ -27,7 +27,10 @@
     .auth-return main > h1, .auth-return #signed-out { display: none; }
     .signed-out-return main > h1 { visibility: hidden; }
     .auth-return #app-loading { display: block; }
-    h2 { margin: 0 0 1rem; font-size: 1.3rem; }
+    h2 { display: flex; align-items: center; gap: .7rem; margin: 0 0 1rem; font-size: 1.3rem; }
+    .section-icon { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; border-radius: .7rem; color: #68465f; background: #f1e9f6; }
+    .section-icon-coral { color: #874b58; background: #f9e9e7; }
+    .section-icon svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     section { margin: 0; padding: 1.25rem; border: 1px solid #eadfe9; border-radius: 1rem; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 24px rgba(87, 61, 84, .06); }
     #signed-out { grid-area: signed; }
     #record { grid-area: identity; }
@@ -47,7 +50,7 @@
     .result-row dd { margin: 0; }
     .result-date { display: block; color: #465467; font-size: .92rem; }
     .status { padding: .8rem 1rem; border-left: .25rem solid #b78cab; border-radius: .35rem; background: #f5eff8; }
-    .tracker-list { margin: 0; padding-left: 1.25rem; }
+    .tracker-list { list-style: none; margin: 0; padding: 0; }
     .medication-group h3 { margin: 1rem 0 .35rem; font-size: 1.05rem; }
     .medication-group:first-child h3 { margin-top: 0; }
     .medication-history { margin-top: .75rem; border-top: 1px solid #dbe2ea; }
@@ -79,7 +82,6 @@
       dl, .result-row { grid-template-columns: 1fr; gap: .1rem; }
       dd { margin-bottom: .35rem; }
       .result-row { padding: .65rem 0; }
-      .tracker-list { padding-left: 1rem; }
       #qr-code { width: min(240px, 100%); }
     }
   </style>
@@ -99,7 +101,7 @@
     </section>
 
     <section id="record" hidden aria-labelledby="identity-heading">
-      <h2 id="identity-heading">Patient Identity</h2>
+      <h2 id="identity-heading"><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.8-3.2 3.2-5 7-5s6.2 1.8 7 5"></path></svg></span>Patient Identity</h2>
       <dl>
         <dt>Name</dt><dd id="name">Not recorded</dd>
         <dt>Gender</dt><dd id="gender">Not recorded</dd>
@@ -110,7 +112,7 @@
     </section>
 
     <section id="results-section" hidden aria-labelledby="results-heading">
-      <h2 id="results-heading">Recent Results</h2>
+      <h2 id="results-heading"><span class="section-icon section-icon-coral" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16"></path><path d="m5 15 4-4 3 2 6-7"></path></svg></span>Recent Results</h2>
       <p id="observation-status" class="status" role="status">Loading your results…</p>
       <dl class="results" id="results-list" hidden>
         <div class="result-row"><dt>Height</dt><dd id="height-result"></dd></div>
@@ -121,25 +123,25 @@
     </section>
 
     <section id="allergies-section" hidden aria-labelledby="allergies-heading">
-      <h2 id="allergies-heading">Allergy Alerts</h2>
+      <h2 id="allergies-heading"><span class="section-icon section-icon-coral" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 22 20H2L12 3Z"></path><path d="M12 9v5"></path><path d="M12 17h.01"></path></svg></span>Allergy Alerts</h2>
       <p id="allergies-status" class="status" role="status">Loading allergy information…</p>
       <ul id="allergies-list" class="tracker-list" hidden></ul>
     </section>
 
     <section id="medications-section" hidden aria-labelledby="medications-heading">
-      <h2 id="medications-heading">Prescriptions</h2>
+      <h2 id="medications-heading"><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-45 12 12)"></rect><path d="m8 16 8-8"></path></svg></span>Prescriptions</h2>
       <p id="medications-status" class="status" role="status">Loading prescriptions…</p>
       <div id="medications-list" hidden></div>
     </section>
 
     <section id="safety-reminder" hidden aria-labelledby="safety-heading">
-      <h2 id="safety-heading">Medication Safety Reminder</h2>
+      <h2 id="safety-heading"><span class="section-icon section-icon-coral" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>Medication Safety Reminder</h2>
       <p>Take medicines only as prescribed. Check with your doctor or pharmacist before changing a dose or starting a new medicine. If you think you may be having a severe allergic reaction, seek emergency help.</p>
       <p>Keep your allergy and medication lists up to date with your care team. This dashboard displays information from your health record and does not check for drug interactions.</p>
     </section>
 
     <section id="share-section" hidden aria-labelledby="share-heading">
-      <h2 id="share-heading">Share Your Summary</h2>
+      <h2 id="share-heading"><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.7 6.6-4.4"></path><path d="m8.7 13.3 6.6 4.4"></path></svg></span>Share Your Summary</h2>
       <p>This creates an encrypted copy of sandbox data for the course demonstration. Use sandbox patients only. Anyone with the link or QR code may be able to open the summary.</p>
       <p id="share-data-status" class="status" role="status">Preparing summary data…</p>
       <button id="create-health-link" type="button" disabled>Create Health Link</button>
