@@ -45,7 +45,7 @@ Allergy and medication tracker:
 
 UI, on `index.html` only:
 
-- One page titled as the patient's record. Identity first (name, gender, birth date, age), then "Recent results", "Allergy alerts", "Prescriptions", and "Medication safety reminder" sections.
+- One page titled as the patient's record. Identity first (name, gender, birth date, age), then "Recent results", "Allergy alerts", "Prescriptions", "Medication safety reminder", and "Share your summary" sections.
 - Patient-facing labels: Height, Blood pressure, HDL, LDL. Blood pressure displays as systolic/diastolic with the unit.
 - Show the number and the unit together. Show the date of the result when the resource has one.
 - Keep name formatting defensive: FHIR `name` is a list; do not assume `name[0].given` exists.
