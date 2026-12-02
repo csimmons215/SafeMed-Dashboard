@@ -316,7 +316,7 @@
       var rows = [
         ["Patient identity", 1],
         ["Problems", data.conditions.length],
-        ["Allergies and intolerances", data.allergies.length],
+        ["Allergies and intolerances", data.allergies.filter(function (item) { return !hasCode(item.verificationStatus, "entered-in-error"); }).length],
         ["Prescriptions", data.medications.length],
         ["Immunizations", data.immunizations.length],
         ["Selected recent results", data.observations.length]
@@ -399,7 +399,7 @@
         },
         subject: { reference: patientFullUrl },
         date: new Date().toISOString(),
-        author: [{ reference: patientFullUrl, display: "Patient" }],
+        author: [{ display: "SafeMed Dashboard (software-assembled)" }],
         title: "SafeMed International Patient Summary",
         section: sections
       };
