@@ -1,31 +1,39 @@
-# SMART Patient App
+🩺 SafeMed Dashboard
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient opens the app, signs in against the SMART Health IT R4 sandbox, and the app reads their Patient resource.
+A patient-facing SMART on FHIR app for reviewing health information in one place.
 
-## Files
+🌟 Highlights
 
-| File | Purpose |
-| --- | --- |
-| `index.html` | App home and OAuth redirect target. Calls `FHIR.oauth2.ready()` and shows name, gender, birth date, and age. |
-| `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
-| `health.html` | Static hosting smoke check. |
-| `.nojekyll` | Serves the files as-is on GitHub Pages. |
-| `README.md` | Publishing instructions and how to sign in. |
+-	Displays patient identity and recent results from the signed-in patient’s record.
 
-## Publish and verify
+-	Shows allergy information and prescriptions grouped by status.
 
-1. Put these files, including `.nojekyll`, at the root of a GitHub project repository and push them to `main`.
-2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then **main** and **/(root)**. Save.
-3. After deployment, open `launch.html`. The SMART sandbox asks you to sign in as a patient. After you approve access, the app opens `index.html` and shows that patient's name, gender, birth date, and age.
+-	Includes a medication safety reminder.
 
-| Page | Default GitHub Pages URL |
-| --- | --- |
-| App, after sign-in | `https://<owner>.github.io/<repo>/` |
-| Health check | `https://<owner>.github.io/<repo>/health.html` |
-| Patient sign-in | `https://<owner>.github.io/<repo>/launch.html` |
+-	Creates an encrypted health summary link and QR code using a classroom demo service.
 
-These URLs assume a project site with the default domain. A repository named `<owner>.github.io` publishes at `https://<owner>.github.io/`, with the file paths directly under that root. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+ℹ️ Overview
 
-## Patient sign-in
+SafeMed Dashboard is a learning project that explores how a patient-facing app can retrieve and present information from a SMART on FHIR sandbox. I created it to make information such as allergies and prescriptions easier for patients to review in one place. The app is a static website hosted with GitHub Pages and uses the FHIR client library to connect to a SMART on FHIR R4 sandbox.
 
-`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope is `launch/patient openid fhirUser patient/Patient.read`, so the sandbox asks which patient is signing in and the app can read that Patient resource. The sandbox sends the browser back to `index.html`, and `FHIR.oauth2.ready()` exchanges the authorization code for an access token. [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+✍️ Authors
+
+My name is Clarissia Simmons, and I am a student at Albany State University exploring how SMART on FHIR can help patients review their health information.
+
+🚀 Usage
+
+Open the SafeMed Dashboard, select Sign In, and choose a sandbox patient to view the available record information.
+
+⬇️ Installation
+
+Open the [SafeMed Dashboard](https://csimmons215.github.io/SafeMed-Dashboard/), select Sign In, and choose a sandbox patient to view the available record information.
+
+💭 Feedback and Contributing
+
+For bugs or suggestions, open an issue in this repository.
+
+⚠️ Demo Safety
+
+Use sandbox data only. The health-link feature uploads an encrypted summary to a public classroom demo service. Anyone with the complete link or QR code may be able to open the summary.
+
+SafeMed is a learning prototype. It does not provide diagnoses or check for medication interactions.
