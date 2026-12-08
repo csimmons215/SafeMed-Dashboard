@@ -1,12 +1,12 @@
 🩺 **SafeMed Dashboard**
 
-A patient-friendly dashboard for reviewing recorded allergies, prescription history, and recent health results in one place.
+A patient-friendly dashboard bringing recorded allergies, medication and prescription history, and a medication safety reminder together in one place.
 
 🌟 **Highlights**
 
--	Displays patient identity and recent results from the signed-in patient’s record.
+-	Displays the signed-in patient’s identity and medication history.
 
--	Shows allergy information and prescriptions grouped by status.
+-	Shows recorded allergy alerts and prescriptions grouped by status.
 
 -	Includes a medication safety reminder.
 
@@ -14,7 +14,7 @@ A patient-friendly dashboard for reviewing recorded allergies, prescription hist
 
 ℹ️ **Overview**
 
-SafeMed Dashboard is a learning project that explores how a patient-facing app can retrieve and present information from a SMART on FHIR sandbox. I created it to make information such as allergies and prescriptions easier for patients to review in one place. Knowing which allergies are recorded and which medications a patient currently takes or has taken can help them share their history with doctors and pharmacists when discussing care and medication safety. SafeMed brings the available information together so patients can review it more easily. The app is a static website hosted with GitHub Pages and uses the FHIR client library to connect to a SMART on FHIR R4 sandbox.
+SafeMed Dashboard is a learning project that explores how a patient-facing app can retrieve and present information from a SMART on FHIR sandbox. I created it to make information such as allergies and prescriptions easier for patients to review in one place. Knowing which allergies are recorded and which prescriptions listed as active or past in the record can help them share their history with doctors and pharmacists when discussing care and medication safety. SafeMed brings the available information together so patients can review it more easily. The app is a static website hosted with GitHub Pages and uses the FHIR client library to connect to a SMART on FHIR R4 sandbox.
 
 ✍️ **Author**
 
