@@ -1,6 +1,6 @@
 🩺 **SafeMed Dashboard**
 
-A patient-facing SMART on FHIR app for reviewing health information in one place.
+A patient-friendly dashboard for reviewing recorded allergies, prescription history, and recent health results in one place.
 
 🌟 **Highlights**
 
