@@ -30,7 +30,7 @@ Open the [SafeMed Dashboard](https://csimmons215.github.io/SafeMed-Dashboard/), 
 
 💭 Feedback and Contributing
 
-For bugs or suggestions, open an issue in this repository.
+For bugs or suggestions, [open an issue in this repository](https://github.com/csimmons215/SafeMed-Dashboard/issues).
 
 ⚠️ Demo Safety
 
